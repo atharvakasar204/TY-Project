@@ -17,142 +17,263 @@ import {
 
 // ---------------- REGISTER ----------------
 
-const registerForm = document.getElementById("registerForm");
+const registerForm =
+  document.getElementById("registerForm");
 
 if (registerForm) {
 
-  registerForm.addEventListener("submit", async (e) => {
+  registerForm.addEventListener(
+    "submit",
+    async (e) => {
 
-    e.preventDefault();
+      e.preventDefault();
 
-    try {
+      try {
 
-      const fullName =
-        document.getElementById("fullName").value;
+        const fullName =
+          document.getElementById(
+            "fullName"
+          ).value;
 
-      const email =
-        document.getElementById("email").value;
+        const email =
+          document.getElementById(
+            "email"
+          ).value;
 
-      const password =
-        document.getElementById("password").value;
+        const password =
+          document.getElementById(
+            "password"
+          ).value;
 
-      const phone =
-        document.getElementById("phone").value;
+        const phone =
+          document.getElementById(
+            "phone"
+          ).value;
 
-      const age =
-        document.getElementById("age").value;
+        const age =
+          document.getElementById(
+            "age"
+          ).value;
 
-      const uniqueId =
-        document.getElementById("uniqueId").value;
+        const uniqueId =
+          document.getElementById(
+            "uniqueId"
+          ).value;
 
-      const faceImage =
-        document.getElementById("faceImage").files[0];
+        const faceImage =
+          document.getElementById(
+            "faceImage"
+          ).files[0];
 
-      // CREATE USER
-      const userCredential =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
+        // CHECK IMAGE
+        if (!faceImage) {
+
+          alert(
+            "Please upload face image"
+          );
+
+          return;
+
+        }
+
+        // CREATE USER
+        const userCredential =
+          await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+        const user =
+          userCredential.user;
+
+        // CONVERT IMAGE TO BASE64
+        const reader =
+          new FileReader();
+
+        reader.readAsDataURL(
+          faceImage
         );
 
-      const user = userCredential.user;
+        reader.onload =
+          async () => {
 
-      // CONVERT IMAGE TO BASE64
-      const reader = new FileReader();
+          const base64Image =
+            reader.result;
 
-      reader.readAsDataURL(faceImage);
+          // SAVE USER DATA
+          await setDoc(
+            doc(
+              db,
+              "users",
+              user.uid
+            ),
 
-      reader.onload = async () => {
+            {
 
-        const base64Image = reader.result;
+              fullName:
+                fullName,
 
-        // SAVE USER DATA
-        await setDoc(doc(db, "users", user.uid), {
+              email:
+                email,
 
-          fullName: fullName,
-          email: email,
-          phone: phone,
-          age: age,
-          uniqueId: uniqueId,
+              phone:
+                phone,
 
-          faceImage: base64Image,
+              age:
+                age,
 
-          role: "user",
+              uniqueId:
+                uniqueId,
 
-          isVerified: false,
+              faceImage:
+                base64Image,
 
-          hasVoted: false
+              role:
+                "user",
 
-        });
+              isVerified:
+                true,
 
-        alert("Registration Successful");
+              hasVoted:
+                false
 
-        window.location.href = "login.html";
+            }
 
-      };
+          );
 
-    } catch (error) {
+          alert(
+            "Registration Successful"
+          );
 
-      alert(error.message);
+          window.location.href =
+            "login.html";
+
+        };
+
+      } catch (error) {
+
+        alert(
+          error.message
+        );
+
+      }
 
     }
 
-  });
+  );
 
 }
 
 // ---------------- LOGIN ----------------
 
-const loginForm = document.getElementById("loginForm");
+const loginForm =
+  document.getElementById("loginForm");
 
 if (loginForm) {
 
-  loginForm.addEventListener("submit", async (e) => {
+  loginForm.addEventListener(
+    "submit",
+    async (e) => {
 
-    e.preventDefault();
+      e.preventDefault();
 
-    try {
+      try {
 
-      const email =
-        document.getElementById("loginEmail").value;
+        const email =
+          document.getElementById(
+            "loginEmail"
+          ).value;
 
-      const password =
-        document.getElementById("loginPassword").value;
+        const password =
+          document.getElementById(
+            "loginPassword"
+          ).value;
 
-      const userCredential =
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
+        // LOGIN USER
+        const userCredential =
+          await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+        const user =
+          userCredential.user;
+
+        // GET USER DATA
+        const userRef =
+          await getDoc(
+            doc(
+              db,
+              "users",
+              user.uid
+            )
+          );
+
+        const userData =
+          userRef.data();
+
+        // CHECK USER EXISTS
+        if (!userData) {
+
+          alert(
+            "User data not found"
+          );
+
+          return;
+
+        }
+
+        // ADMIN LOGIN
+        if (
+          userData.role ===
+          "admin"
+        ) {
+
+          window.location.href =
+            "admin.html";
+
+        }
+
+        // USER LOGIN
+        else {
+
+          // CHECK VOTED
+          if (
+            userData.hasVoted ===
+            true
+          ) {
+
+            alert(
+              "You already voted"
+            );
+
+            window.location.href =
+              "results.html";
+
+          }
+
+          else {
+
+            // FACE VERIFY PAGE
+            window.location.href =
+              "verify-face.html";
+
+          }
+
+        }
+
+      } catch (error) {
+
+        alert(
+          error.message
         );
-
-      const user = userCredential.user;
-
-      // GET USER DATA
-      const userRef =
-        await getDoc(doc(db, "users", user.uid));
-
-      const userData = userRef.data();
-
-      // ADMIN
-      if (userData.role === "admin") {
-
-        window.location.href = "admin.html";
-
-      } else {
-
-        window.location.href =
-          "verify-face.html";
 
       }
 
-    } catch (error) {
-
-      alert(error.message);
-
     }
 
-  });
+  );
 
 }
