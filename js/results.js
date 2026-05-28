@@ -25,12 +25,12 @@ async function loadResults() {
 
     voteSnapshot.forEach((doc) => {
 
-      const data = doc.data();
+      const data =
+        doc.data();
 
       const candidate =
         data.candidate;
 
-      // COUNT VOTES
       if (!voteCount[candidate]) {
 
         voteCount[candidate] = 0;
@@ -41,30 +41,46 @@ async function loadResults() {
 
     });
 
-    // DISPLAY RESULTS
-    for (const candidate in voteCount) {
+    // SORT
+    const sorted =
+      Object.entries(voteCount)
+
+      .sort(
+        (a, b) => b[1] - a[1]
+      );
+
+    resultsContainer.innerHTML = "";
+
+    sorted.forEach((item) => {
 
       const div =
         document.createElement("div");
 
       div.innerHTML = `
 
-        <h3>
-          ${candidate}
-        </h3>
+        <div style="
+          border:1px solid #ccc;
+          padding:15px;
+          margin-bottom:20px;
+          border-radius:10px;
+        ">
 
-        <p>
-          Votes:
-          ${voteCount[candidate]}
-        </p>
+          <h2>
+            ${item[0]}
+          </h2>
 
-        <hr>
+          <h3>
+            Votes:
+            ${item[1]}
+          </h3>
+
+        </div>
 
       `;
 
       resultsContainer.appendChild(div);
 
-    }
+    });
 
   } catch (error) {
 

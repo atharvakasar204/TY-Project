@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+  <title>Apply Candidate</title>
+
+  <link rel="stylesheet"
+        href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Candidate Application</h1>
+
+  <form id="candidateForm">
+
+    <input type="text"
+           id="candidateName"
+           placeholder="Candidate Name"
+           required>
+
+    <input type="text"
+           id="partyName"
+           placeholder="Party Name"
+           required>
+
+    <textarea id="manifesto"
+              placeholder="Manifesto"
+              rows="5"
+              required>
+    </textarea>
+
+    <label>
+      Upload Candidate Photo
+    </label>
+
+    <input type="file"
+           id="candidatePhoto"
+           accept="image/*"
+           required>
+
+    <button type="submit">
+      Apply
+    </button>
+
+  </form>
+
+</div>
+
+<script type="module"
+        src="js/apply.js">
+</script>
+
+</body>
+</html>

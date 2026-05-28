@@ -1,4 +1,4 @@
-import { auth, db } from "./firebase-config.js";
+import { db } from "./firebase-config.js";
 
 import {
 
@@ -12,6 +12,11 @@ import {
 const usersContainer =
   document.getElementById(
     "usersContainer"
+  );
+
+const candidateContainer =
+  document.getElementById(
+    "candidateContainer"
   );
 
 const totalVotes =
@@ -37,49 +42,37 @@ async function loadAdminData() {
       const data =
         userDoc.data();
 
-      // SKIP ADMIN
-      if (
-        data.role === "admin"
-      ) {
-
-        return;
-
-      }
-
       const div =
         document.createElement("div");
 
       div.innerHTML = `
 
-        <h3>
-          ${data.fullName}
-        </h3>
+        <div style="
+          border:1px solid #ccc;
+          padding:15px;
+          margin-bottom:20px;
+          border-radius:10px;
+        ">
 
-        <p>
-          Email:
-          ${data.email}
-        </p>
+          <h3>
+            ${data.fullName}
+          </h3>
 
-        <p>
-          PRN:
-          ${data.uniqueId}
-        </p>
+          <p>
+            ${data.email}
+          </p>
 
-        <p>
-          Verified:
-          ${data.isVerified}
-        </p>
+          <p>
+            Verified:
+            ${data.isVerified}
+          </p>
 
-        <p>
-          Voted:
-          ${data.hasVoted}
-        </p>
+          <p>
+            Voted:
+            ${data.hasVoted}
+          </p>
 
-        <button onclick="verifyUser('${userDoc.id}')">
-          Verify User
-        </button>
-
-        <hr>
+        </div>
 
       `;
 
@@ -87,14 +80,78 @@ async function loadAdminData() {
 
     });
 
+    // CANDIDATES
+    const candidateSnapshot =
+      await getDocs(
+        collection(db, "candidates")
+      );
+
+    candidateContainer.innerHTML = "";
+
+    candidateSnapshot.forEach((candidateDoc) => {
+
+      const data =
+        candidateDoc.data();
+
+      const div =
+        document.createElement("div");
+
+      div.innerHTML = `
+
+        <div style="
+          border:1px solid #ccc;
+          padding:15px;
+          margin-bottom:20px;
+          border-radius:10px;
+        ">
+
+          <img
+            src="${data.photo}"
+            width="100%"
+            height="220"
+            style="
+              object-fit:cover;
+              border-radius:10px;
+            "
+          >
+
+          <h2>
+            ${data.candidateName}
+          </h2>
+
+          <h4>
+            ${data.partyName}
+          </h4>
+
+          <p>
+            ${data.manifesto}
+          </p>
+
+          <p>
+            Approved:
+            ${data.approved}
+          </p>
+
+          <button onclick="approveCandidate('${candidateDoc.id}')">
+            Approve Candidate
+          </button>
+
+        </div>
+
+      `;
+
+      candidateContainer.appendChild(div);
+
+    });
+
     // TOTAL VOTES
-    const votesSnapshot =
+    const voteSnapshot =
       await getDocs(
         collection(db, "votes")
       );
 
     totalVotes.innerHTML =
-      votesSnapshot.size;
+      voteSnapshot.size;
 
   } catch (error) {
 
@@ -104,26 +161,26 @@ async function loadAdminData() {
 
 }
 
-// VERIFY USER
-window.verifyUser =
-  async function(userId) {
+// APPROVE
+window.approveCandidate =
+  async function(id) {
 
     try {
 
       await updateDoc(
 
-        doc(db, "users", userId),
+        doc(db, "candidates", id),
 
         {
 
-          isVerified: true
+          approved: true
 
         }
 
       );
 
       alert(
-        "User Verified"
+        "Candidate Approved"
       );
 
       loadAdminData();
