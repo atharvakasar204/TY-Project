@@ -1,125 +1,78 @@
 import { auth, db } from "./firebase-config.js";
+import { collection, getDocs, doc, getDoc, updateDoc, addDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
-import {
+const category1Container = document.getElementById("category1Container");
+const category2Container = document.getElementById("category2Container");
+const voteForm = document.getElementById("voteForm");
 
-  doc,
-  getDoc,
-  updateDoc,
-  addDoc,
-  collection
+async function loadBallotOptions() {
+  const snapshot = await getDocs(collection(db, "candidates"));
+  category1Container.innerHTML = "";
+  category2Container.innerHTML = "";
 
-} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+  snapshot.forEach((optionDoc) => {
+    const data = optionDoc.data();
+    if (data.approved !== true) return;
 
-const voteForm =
-  document.getElementById("voteForm");
+    const card = `
+      <div class="candidate-card">
+        <img src="${data.photo || 'https://via.placeholder.com/100'}" style="width:100%; height:180px; object-fit:cover; border-radius:8px;">
+        <h2>${data.candidateName}</h2>
+        <h4>${data.partyName}</h4>
+        <p>${data.manifesto}</p>
+        <label style="display:block; margin-top:10px; cursor:pointer;">
+          <input type="radio" name="${data.post}" value="${data.candidateName}" required>
+          Select this Subject
+        </label>
+      </div>
+    `;
 
-voteForm.addEventListener(
-  "submit",
-  async (e) => {
-
-    e.preventDefault();
-
-    try {
-
-      const user =
-        auth.currentUser;
-
-      if (!user) {
-
-        alert("Please login");
-
-        return;
-
-      }
-
-      // GET USER
-      const userRef =
-        await getDoc(
-          doc(db, "users", user.uid)
-        );
-
-      const userData =
-        userRef.data();
-
-      // CHECK ALREADY VOTED
-      if (
-        userData.hasVoted === true
-      ) {
-
-        alert(
-          "You already voted"
-        );
-
-        return;
-
-      }
-
-      // GET SELECTED
-      const selected =
-        document.querySelectorAll(
-          'input[name="candidate"]:checked'
-        );
-
-      // EXACTLY 2
-      if (selected.length !== 2) {
-
-        alert(
-          "Please select exactly 2 candidates"
-        );
-
-        return;
-
-      }
-
-      // STORE VOTES
-      for (let i = 0; i < selected.length; i++) {
-
-        await addDoc(
-
-          collection(db, "votes"),
-
-          {
-
-            userId:
-              user.uid,
-
-            candidate:
-              selected[i].value,
-
-            time:
-              new Date()
-
-          }
-
-        );
-
-      }
-
-      // UPDATE USER
-      await updateDoc(
-
-        doc(db, "users", user.uid),
-
-        {
-
-          hasVoted: true
-
-        }
-
-      );
-
-      alert(
-        "Vote Submitted Successfully"
-      );
-
-      window.location.href =
-        "results.html";
-
-    } catch (error) {
-
-      alert(error.message);
-
+    if (data.post === "Elective Slot 1") {
+      category1Container.innerHTML += card;
+    } else if (data.post === "Elective Slot 2") {
+      category2Container.innerHTML += card;
     }
+  });
+}
 
+voteForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const user = auth.currentUser;
+    if (!user) return alert("Please log in first.");
+
+    const userRef = await getDoc(doc(db, "users", user.uid));
+    const userData = userRef.data();
+
+    if (userData.hasVoted === true) return alert("You have already cast your preferences!");
+
+    const slot1Selection = document.querySelector('input[name="Elective Slot 1"]:checked');
+    const slot2Selection = document.querySelector('input[name="Elective Slot 2"]:checked');
+
+    if (!slot1Selection || !slot2Selection) return alert("Please make a selection for both slots.");
+
+    // Choice for Slot 1
+    await addDoc(collection(db, "votes"), {
+      userId: user.uid,
+      post: "Elective Slot 1", // Matching DB field structure mapping 'post'
+      candidate: slot1Selection.value, // Matching DB field structure mapping 'candidate'
+      time: new Date()
+    });
+
+    // Choice for Slot 2
+    await addDoc(collection(db, "votes"), {
+      userId: user.uid,
+      post: "Elective Slot 2",
+      candidate: slot2Selection.value,
+      time: new Date()
+    });
+
+    await updateDoc(doc(db, "users", user.uid), { hasVoted: true });
+    alert("Preferences cast securely!");
+    window.location.href = "result.html"; // Fixed: routing path string
+  } catch (error) {
+    alert("Error saving choices: " + error.message);
   }
-);
+});
+
+loadBallotOptions();

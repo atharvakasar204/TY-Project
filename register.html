@@ -1,78 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Register</title>
-
   <link rel="stylesheet" href="css/style.css">
-
 </head>
-
 <body>
 
 <div class="container">
-
   <h1>Online Voting System</h1>
-
   <h2>Register</h2>
-
   <form id="registerForm">
+    <input type="text" id="fullName" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <input type="text" id="phone" placeholder="Phone Number" required>
+    <input type="number" id="age" placeholder="Age" required>
+    <input type="text" id="uniqueId" placeholder="College ID / PRN" required>
+    
+    <label style="margin-top: 10px; display: block; font-weight: bold;">Upload Face Image</label>
+<input type="file" id="faceImage" accept="image/*" required>
 
-    <input type="text"
-           id="fullName"
-           placeholder="Full Name"
-           required>
+<label style="margin-top: 10px; display: block; font-weight: bold;">Upload College ID Card</label>
+<input type="file" id="collegeIdCard" accept="image/*" required>
 
-    <input type="email"
-           id="email"
-           placeholder="Email"
-           required>
-
-    <input type="password"
-           id="password"
-           placeholder="Password"
-           required>
-
-    <input type="text"
-           id="phone"
-           placeholder="Phone Number"
-           required>
-
-    <input type="number"
-           id="age"
-           placeholder="Age"
-           required>
-
-    <input type="text"
-           id="uniqueId"
-           placeholder="College ID / PRN"
-           required>
-
-    <label>Upload Face Image</label>
-
-    <input type="file"
-           id="faceImage"
-           accept="image/*"
-           required>
-
-    <button type="submit">
-      Register
-    </button>
-
+    <button type="submit">Register</button>
   </form>
-
-  <p>
-    Already have account?
-    <a href="login.html">Login</a>
-  </p>
-
+  <p>Already have account? <a href="login.html">Login</a></p>
 </div>
 
 <script type="module" src="js/auth.js"></script>
-
 </body>
 </html>

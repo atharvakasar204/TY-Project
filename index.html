@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Voting System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    .btn-secondary {
+      background: #6c757d;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    .btn-info {
+      background: #17a2b8;
+    }
+    .btn-info:hover {
+      background: #138496;
+    }
+    .logo-placeholder {
+      font-size: 50px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .divider {
+      margin: 20px 0;
+      border: 0;
+      border-top: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo-placeholder">🗳️</div>
+  <h1>Online Voting System</h1>
+  <p style="text-align: center; color: #666;">Welcome! Please log in to cast your secure vote or register if you don't have an account yet.</p>
+
+  <div class="btn-group">
+    <a href="login.html" style="text-decoration: none;">
+      <button style="width: 100%; margin: 0;">Log In to Vote</button>
+    </a>
+    <a href="register.html" style="text-decoration: none;">
+      <button class="btn-secondary" style="width: 100%; margin: 0;">Create Student Account</button>
+    </a>
+
+    <hr class="divider">
+
+    <p style="text-align: center; color: #888; font-size: 13px; margin: 0;">Academic Administration Portal</p>
+    <a href="apply.html" style="text-decoration: none;">
+      <button class="btn-info" style="width: 100%; margin: 0;">➕ Register Subject Options / Candidate</button>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>

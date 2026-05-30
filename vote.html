@@ -1,40 +1,22 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-
-  <title>Vote</title>
-
-  <link rel="stylesheet"
-        href="css/style.css">
-
+  <meta charset="UTF-8">
+  <title>Vote - Electives</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
-<div class="container">
-
+<div class="container wide">
   <h1>Online Voting System</h1>
-
-  <h2>Select 2 Candidates</h2>
-
+  <h2>7th Semester Elective Selection</h2>
   <form id="voteForm">
-
-    <div id="candidateContainer">
-
-    </div>
-
-    <button type="submit">
-      Submit Vote
-    </button>
-
+    <h3>Elective Slot 1 (Choose 1 of 5 Subjects)</h3>
+    <div id="category1Container"></div>
+    <h3>Elective Slot 2</h3>
+    <div id="category2Container"></div>
+    <button type="submit">Submit Secure Vote</button>
   </form>
-
 </div>
-
-<script type="module"
-        src="js/vote.js">
-</script>
-
+<script type="module" src="js/vote.js"></script>
 </body>
 </html>

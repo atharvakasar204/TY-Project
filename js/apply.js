@@ -1,127 +1,41 @@
 import { auth, db } from "./firebase-config.js";
+import { collection, addDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
-import {
+const candidateForm = document.getElementById("candidateForm");
 
-  collection,
-  addDoc
+candidateForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const user = auth.currentUser;
+    if (!user) return alert("Please login");
 
-} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+    const candidateName = document.getElementById("candidateName").value;
+    const partyName = document.getElementById("partyName").value;
+    const post = document.getElementById("post").value; // Fixed: Capturing drop-down selection reference
+    const manifesto = document.getElementById("manifesto").value;
+    const photoFile = document.getElementById("candidatePhoto").files[0];
 
-const candidateForm =
-  document.getElementById(
-    "candidateForm"
-  );
+    if (!photoFile) return alert("Please upload photo");
 
-candidateForm.addEventListener(
-  "submit",
-  async (e) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(photoFile);
+    reader.onload = async () => {
+      const base64Photo = reader.result;
 
-    e.preventDefault();
+      await addDoc(collection(db, "candidates"), {
+        userId: user.uid,
+        candidateName,
+        partyName,
+        post, // Fixed: properly mapping targeted database collection slot field
+        manifesto,
+        photo: base64Photo,
+        approved: false
+      });
 
-    try {
-
-      const user =
-        auth.currentUser;
-
-      if (!user) {
-
-        alert("Please login");
-
-        return;
-
-      }
-
-      const candidateName =
-        document.getElementById(
-          "candidateName"
-        ).value;
-
-      const partyName =
-        document.getElementById(
-          "partyName"
-        ).value;
-
-      const manifesto =
-        document.getElementById(
-          "manifesto"
-        ).value;
-
-      const photoFile =
-        document.getElementById(
-          "candidatePhoto"
-        ).files[0];
-
-      // IMAGE CHECK
-      if (!photoFile) {
-
-        alert(
-          "Please upload photo"
-        );
-
-        return;
-
-      }
-
-      // CONVERT TO BASE64
-      const reader =
-        new FileReader();
-
-      reader.readAsDataURL(
-        photoFile
-      );
-
-      reader.onload =
-        async () => {
-
-        const base64Photo =
-          reader.result;
-
-        // SAVE CANDIDATE
-        await addDoc(
-
-          collection(
-            db,
-            "candidates"
-          ),
-
-          {
-
-            userId:
-              user.uid,
-
-            candidateName:
-              candidateName,
-
-            partyName:
-              partyName,
-
-            manifesto:
-              manifesto,
-
-            photo:
-              base64Photo,
-
-            approved:
-              false
-
-          }
-
-        );
-
-        alert(
-          "Application Submitted"
-        );
-
-        window.location.href =
-          "vote.html";
-
-      };
-
-    } catch (error) {
-
-      alert(error.message);
-
-    }
-
+      alert("Application Submitted!");
+      window.location.href = "vote.html";
+    };
+  } catch (error) {
+    alert(error.message);
   }
-);
+});
