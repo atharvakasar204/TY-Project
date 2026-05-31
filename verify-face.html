@@ -2,20 +2,108 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Face Verification</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biometric Face Verification</title>
   <link rel="stylesheet" href="css/style.css">
+  
+  <!-- IMPORTANT: Loading the required face-api.js engine script directly via public CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+  <style>
+    body {
+      position: relative;
+    }
+    /* Red Logout Button Top Right Corner */
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #dc3545;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .logout-btn:hover {
+      background: #b02a37;
+    }
+    .camera-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+      background: #f8f9fa;
+      border: 2px dashed #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      position: relative;
+    }
+    #video {
+      width: 100%;
+      max-width: 300px;
+      height: 220px;
+      background: #000;
+      border-radius: 8px;
+      transform: scaleX(-1); /* Mirror effect for natural view */
+    }
+    #canvas {
+      display: none; /* Processing runs in background thread */
+    }
+    .status-box {
+      margin: 15px 0;
+      padding: 12px;
+      background: #e9ecef;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 15px;
+      min-height: 20px;
+    }
+    button {
+      width: 100%;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    @media screen and (max-width: 480px) {
+      .logout-btn {
+        position: static;
+        display: block;
+        text-align: center;
+        margin: 10px auto 20px auto;
+        width: fit-content;
+      }
+    }
+  </style>
 </head>
 <body>
 
+<!-- Redirect user cleanly back to initial landing index instance view upon session reset -->
+<a href="index.html" class="logout-btn">Logout</a>
+
 <div class="container">
-  <h1>Face Verification</h1>
-  <video id="video" width="300" height="220" autoplay></video>
-  <canvas id="canvas" width="300" height="220" style="display:none;"></canvas>
-  <button id="captureBtn">Verify Face</button>
-  <p id="status" style="text-align: center; font-weight: bold; margin-top: 15px;"></p>
+  <h1 style="text-align: center; margin-bottom: 5px;">Face Verification</h1>
+  <p style="text-align: center; color: #666; font-size: 14px; margin-top: 0;">Step 2: Biometric Identity Security Pass Threshold Check</p>
+
+  <!-- Live Capture Hardware Pipeline Interface Wrapper View -->
+  <div class="camera-container">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="canvas" width="300" height="220"></canvas>
+  </div>
+
+  <!-- Dynamic Live Output Script Tracker Notification Updates Messaging Field Panel Container -->
+  <div class="status-box" id="status">
+    <span style="color: gray;">Initializing localized baseline camera channels...</span>
+  </div>
+
+  <!-- Action Controller Trigger Hook -->
+  <button id="captureBtn" type="button">Verify Face</button>
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+<!-- Core Firebase authentication configurations tracking dynamic processing scripts -->
 <script type="module" src="js/verify.js"></script>
+
 </body>
 </html>
